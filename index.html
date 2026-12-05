@@ -806,7 +806,30 @@ html.dark .gal-img{background:#332629}
 .sync-chip{position:fixed;left:50%;bottom:18px;transform:translate(-50%,14px);z-index:390;background:#3A2320;color:#FBF3E4;border-radius:999px;padding:9px 16px;font-size:12px;opacity:0;pointer-events:none;transition:.22s}
 .sync-chip.show{opacity:1;transform:translate(-50%,0)}
 .gh-err{color:#B8352A}
-</style></head>
+/* мобильное расписание */
+.mp-days{display:grid;gap:10px}
+.mp-day{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.mp-day.weekend{background:var(--lav-soft)}
+.mp-day.is-today{border-color:var(--wine);box-shadow:0 0 0 2px rgba(91,27,37,.12)}
+.mp-day.is-late{border-left:4px solid var(--red)}
+.mp-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mp-day-date{font-weight:700;font-size:16px}
+.mp-day-dow{color:var(--wine);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-left:4px}
+.mp-day-check{display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--wine);cursor:pointer}
+.mp-day-check .mp-check{width:24px;height:24px}
+.mp-day-row{display:grid;grid-template-columns:46px 1fr;gap:8px;font-size:13.5px;line-height:1.4;padding:5px 0;border-top:1px dashed rgba(91,27,37,.16)}
+.mp-day-row:first-of-type{border-top:none;padding-top:0}
+.mp-day-k{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--wine);opacity:.75;padding-top:4px}
+@media (max-width:720px){
+  .mp-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .mp-tab{flex:0 0 auto}
+  .page-head h1{font-size:22px}
+  .card{padding:14px}
+  .mp-day-row{grid-template-columns:42px 1fr}
+}
+html.dark .mp-day{background:#2A1E20}
+html.dark .mp-day.weekend{background:#332629}
+html.dark .mp-day-row{border-top-color:rgba(242,231,214,.16)}</style></head>
 <body>
 <div class="layout">
   <header class="topnav" id="topnav">
@@ -2872,6 +2895,37 @@ function renderMasterSchedule(){
   else if(filter!=='all')rows=rows.filter(r=>String(r.month)===filter);
   const overdue=M.schedule.filter(r=>!r.done&&dstrISO(r.date)<today).length;
   const weekLabel=filter==='week'?`${shortDate(weekStart)} — ${shortDate(weekEnd)}`:'';
+  const isMobile=window.matchMedia('(max-width:720px)').matches;
+  const schedCardsHTML=`
+    <div class="mp-days mt12">
+      ${rows.map(r=>{const isToday=r.date===today.split('-').reverse().join('.');const isLate=!r.done&&dstrISO(r.date)<today;const ex=r.extra||'';const exK=ex.includes(':')?ex.split(':')[0]:'картины';const exV=ex.includes(':')?ex.split(':').slice(1).join(':').trim():ex;return `
+        <div class="mp-day ${r.isWeekend?'weekend':''} ${isToday?'is-today':''} ${isLate?'is-late':''}" ${isToday?'data-today="1"':''}>
+          <div class="mp-day-head">
+            <div class="mp-day-date">${esc(r.date)} <span class="mp-day-dow">${esc(r.dow)}</span>${isToday?' <span class="mp-badge ok">сегодня</span>':''}</div>
+            <label class="mp-day-check"><input type="checkbox" class="mp-check" ${r.done?'checked':''} data-action="mp-day" data-id="${r.id}"><span>готово</span></label>
+          </div>
+          <div class="mp-day-row"><span class="mp-day-k">рус</span><span>${esc(r.rus)}</span></div>
+          <div class="mp-day-row"><span class="mp-day-k">лит</span><span>${esc(r.lit)}</span></div>
+          <div class="mp-day-row"><span class="mp-day-k">англ</span><span>${esc(r.eng)}</span></div>
+          ${exV?`<div class="mp-day-row"><span class="mp-day-k">${esc(exK.toLowerCase().indexOf('картин')===0?'карт':exK)}</span><span>${esc(exV)}</span></div>`:''}
+        </div>`;}).join('')||'<div class="muted">Здесь пусто.</div>'}
+    </div>`;
+  const schedTableHTML=`
+    <div class="table-wrap mt12" style="max-height:65vh;overflow-y:auto">
+    <table class="mp-table">
+      <tr><th>Дата</th><th>День</th><th>Русский (100)</th><th>Литература (100)</th><th>Английский (100)</th><th>Картины</th><th style="text-align:center">Статус</th></tr>
+      ${rows.map(r=>{const isToday=r.date===today.split('-').reverse().join('.');const isLate=!r.done&&dstrISO(r.date)<today;return `
+        <tr class="mp-schedule-row ${r.isWeekend?'weekend':''} ${isToday?'is-today':''} ${isLate?'is-late':''}" ${isToday?'data-today="1"':''}>
+          <td class="small" style="font-weight:600;white-space:nowrap">${esc(r.date)}${isToday?' <span class="mp-badge ok">сегодня</span>':''}</td>
+          <td class="small">${esc(r.dow)}</td>
+          <td class="small">${esc(r.rus)}</td>
+          <td class="small">${esc(r.lit)}</td>
+          <td class="small">${esc(r.eng)}</td>
+          <td class="small">${esc(r.extra)}</td>
+          <td style="text-align:center"><input type="checkbox" class="mp-check" ${r.done?'checked':''} data-action="mp-day" data-id="${r.id}"></td>
+        </tr>`;}).join('')||'<tr><td colspan="7" class="muted">Здесь пусто.</td></tr>'}
+    </table>
+    </div>`;
   return `
   <div class="page-head"><h1>Расписание до 31 мая</h1><div class="small">179 дней • выходные (Сб/Вс) — пробники и разбор ошибок • ${M.schedule.filter(d=>d.done).length} дней отмечено</div></div>
   ${mpTabsHTML('/master/schedule')}
@@ -2905,21 +2959,7 @@ function renderMasterSchedule(){
           <option value="5" ${filter==='5'?'selected':''}>Май (финиш 31.05)</option>
         </select>
       </div>`}
-    <div class="table-wrap mt12" style="max-height:65vh;overflow-y:auto">
-    <table class="mp-table">
-      <tr><th>Дата</th><th>День</th><th>Русский (100)</th><th>Литература (100)</th><th>Английский (100)</th><th>Картины</th><th style="text-align:center">Статус</th></tr>
-      ${rows.map(r=>{const isToday=r.date===today.split('-').reverse().join('.');const isLate=!r.done&&dstrISO(r.date)<today;return `
-        <tr class="mp-schedule-row ${r.isWeekend?'weekend':''} ${isToday?'is-today':''} ${isLate?'is-late':''}" ${isToday?'data-today="1"':''}>
-          <td class="small" style="font-weight:600;white-space:nowrap">${esc(r.date)}${isToday?' <span class="mp-badge ok">сегодня</span>':''}</td>
-          <td class="small">${esc(r.dow)}</td>
-          <td class="small">${esc(r.rus)}</td>
-          <td class="small">${esc(r.lit)}</td>
-          <td class="small">${esc(r.eng)}</td>
-          <td class="small">${esc(r.extra)}</td>
-          <td style="text-align:center"><input type="checkbox" class="mp-check" ${r.done?'checked':''} data-action="mp-day" data-id="${r.id}"></td>
-        </tr>`;}).join('')||'<tr><td colspan="7" class="muted">Здесь пусто.</td></tr>'}
-    </table>
-    </div>
+${isMobile?schedCardsHTML:schedTableHTML}
   </div>
   `;
 }
