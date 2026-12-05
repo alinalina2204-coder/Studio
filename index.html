@@ -2898,7 +2898,7 @@ function renderMasterSchedule(){
   const isMobile=window.matchMedia('(max-width:720px)').matches;
   const schedCardsHTML=`
     <div class="mp-days mt12">
-      ${rows.map(r=>{const isToday=r.date===today.split('-').reverse().join('.');const isLate=!r.done&&dstrISO(r.date)<today;const ex=r.extra||'';const exK=ex.includes(':')?ex.split(':')[0]:'картины';const exV=ex.includes(':')?ex.split(':').slice(1).join(':').trim():ex;return `
+      ${rows.map(r=>{const isToday=r.date===today.split('-').reverse().join('.');const isLate=!r.done&&dstrISO(r.date)<today;return `
         <div class="mp-day ${r.isWeekend?'weekend':''} ${isToday?'is-today':''} ${isLate?'is-late':''}" ${isToday?'data-today="1"':''}>
           <div class="mp-day-head">
             <div class="mp-day-date">${esc(r.date)} <span class="mp-day-dow">${esc(r.dow)}</span>${isToday?' <span class="mp-badge ok">сегодня</span>':''}</div>
@@ -2907,13 +2907,12 @@ function renderMasterSchedule(){
           <div class="mp-day-row"><span class="mp-day-k">рус</span><span>${esc(r.rus)}</span></div>
           <div class="mp-day-row"><span class="mp-day-k">лит</span><span>${esc(r.lit)}</span></div>
           <div class="mp-day-row"><span class="mp-day-k">англ</span><span>${esc(r.eng)}</span></div>
-          ${exV?`<div class="mp-day-row"><span class="mp-day-k">${esc(exK.toLowerCase().indexOf('картин')===0?'карт':exK)}</span><span>${esc(exV)}</span></div>`:''}
         </div>`;}).join('')||'<div class="muted">Здесь пусто.</div>'}
     </div>`;
   const schedTableHTML=`
     <div class="table-wrap mt12" style="max-height:65vh;overflow-y:auto">
     <table class="mp-table">
-      <tr><th>Дата</th><th>День</th><th>Русский (100)</th><th>Литература (100)</th><th>Английский (100)</th><th>Картины</th><th style="text-align:center">Статус</th></tr>
+      <tr><th>Дата</th><th>День</th><th>Русский (100)</th><th>Литература (100)</th><th>Английский (100)</th><th style="text-align:center">Статус</th></tr>
       ${rows.map(r=>{const isToday=r.date===today.split('-').reverse().join('.');const isLate=!r.done&&dstrISO(r.date)<today;return `
         <tr class="mp-schedule-row ${r.isWeekend?'weekend':''} ${isToday?'is-today':''} ${isLate?'is-late':''}" ${isToday?'data-today="1"':''}>
           <td class="small" style="font-weight:600;white-space:nowrap">${esc(r.date)}${isToday?' <span class="mp-badge ok">сегодня</span>':''}</td>
@@ -2921,9 +2920,8 @@ function renderMasterSchedule(){
           <td class="small">${esc(r.rus)}</td>
           <td class="small">${esc(r.lit)}</td>
           <td class="small">${esc(r.eng)}</td>
-          <td class="small">${esc(r.extra)}</td>
           <td style="text-align:center"><input type="checkbox" class="mp-check" ${r.done?'checked':''} data-action="mp-day" data-id="${r.id}"></td>
-        </tr>`;}).join('')||'<tr><td colspan="7" class="muted">Здесь пусто.</td></tr>'}
+        </tr>`;}).join('')||'<tr><td colspan="6" class="muted">Здесь пусто.</td></tr>'}
     </table>
     </div>`;
   return `
@@ -3202,10 +3200,10 @@ function mpExportExcel(){
   xml+=`<Worksheet ss:Name="2. Расписание"><Table>
     <Column ss:Width="75"/><Column ss:Width="45"/><Column ss:Width="170"/><Column ss:Width="170"/><Column ss:Width="160"/><Column ss:Width="170"/><Column ss:Width="90"/>
     <Row ss:Height="24"><Cell ss:MergeAcross="6" ss:StyleID="Title"><Data ss:Type="String">РАСПИСАНИЕ ПО ДНЯМ ДО 31 МАЯ</Data></Cell></Row>
-    <Row ss:Height="22"><Cell ss:StyleID="Header"><Data ss:Type="String">Дата</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">День</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Русский (100)</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Литература (100)</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Английский (100)</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Картины</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Статус</Data></Cell></Row>`;
+    <Row ss:Height="22"><Cell ss:StyleID="Header"><Data ss:Type="String">Дата</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">День</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Русский (100)</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Литература (100)</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Английский (100)</Data></Cell><Cell ss:StyleID="Header"><Data ss:Type="String">Статус</Data></Cell></Row>`;
   M.schedule.forEach(r=>{
     const stt=r.isWeekend?'Weekend':'Stage'+r.stage;
-    xml+=`<Row ss:Height="28"><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.date)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.dow)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.rus)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.lit)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.eng)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.extra)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${r.done?'Выполнено':'В планах'}</Data></Cell></Row>`;
+    xml+=`<Row ss:Height="28"><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.date)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.dow)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.rus)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.lit)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${escXml(r.eng)}</Data></Cell><Cell ss:StyleID="${stt}"><Data ss:Type="String">${r.done?'Выполнено':'В планах'}</Data></Cell></Row>`;
   });
   xml+=`</Table></Worksheet>`;
   // Sheet 3 criteria — компактно по 4 критерия
@@ -4661,8 +4659,8 @@ function printSchedule(){
   else if(filter==='overdue'){rows=rows.filter(r=>!r.done&&dstrISO(r.date)<today);label='Просроченные дни';}
   else if(filter!=='all'){rows=rows.filter(r=>String(r.month)===filter);label='Месяц';}
   const body=`<h1>Расписание до 31 мая</h1><div class="sub">${esc(label)} · отмечено ${S.master.schedule.filter(d=>d.done).length} из ${S.master.schedule.length}</div>
-  <table><tr><th>Дата</th><th>День</th><th>Русский</th><th>Литература</th><th>Английский</th><th>Картины</th><th>Статус</th></tr>
-  ${rows.map(r=>`<tr class="${r.done?'done':''}"><td>${esc(r.date)}</td><td>${esc(r.dow)}</td><td>${esc(r.rus)}</td><td>${esc(r.lit)}</td><td>${esc(r.eng)}</td><td>${esc(r.extra)}</td><td>${r.done?'✓':'—'}</td></tr>`).join('')}
+  <table><tr><th>Дата</th><th>День</th><th>Русский</th><th>Литература</th><th>Английский</th><th>Статус</th></tr>
+  ${rows.map(r=>`<tr class="${r.done?'done':''}"><td>${esc(r.date)}</td><td>${esc(r.dow)}</td><td>${esc(r.rus)}</td><td>${esc(r.lit)}</td><td>${esc(r.eng)}</td><td>${r.done?'✓':'—'}</td></tr>`).join('')}
   </table>`;
   printDoc('Расписание',body);
 }
